@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - Smart Campus</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css">
+
+</head>
+
+
+<body>
+
+    <header class="dashboard-header">
+
+        <h1>🎓 Smart Campus</h1>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </header>
+
+
+    <main class="dashboard-container">
+
+        <h2>Welcome, Admin 👨‍💼</h2>
+
+        <p>
+            Manage the entire Smart Campus system.
+        </p>
+
+
+        <div class="dashboard-grid">
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Students')">
+
+                <div class="card-icon">👨‍🎓</div>
+
+                <h3>Manage Students</h3>
+
+                <p>
+                    Add, edit, and manage student accounts.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Faculty')">
+
+                <div class="card-icon">👩‍🏫</div>
+
+                <h3>Manage Faculty</h3>
+
+                <p>
+                    Manage faculty accounts and details.
+                </p>
+
+            </div>
+
+            <a href="announcements.html" class="dashboard-card">
+
+                <div class="card-icon">
+        📢
+                </div>
+
+                <h2>Announcements</h2>
+
+                <p>
+                    Create and manage college announcements.
+                </p>
+
+</a>
+         <div class="dashboard-card"
+             onclick="window.location.href='add_announcement.html'">
+
+            <div class="card-icon">📢</div>
+
+            <h3>Add Announcement</h3>
+
+            <p>
+                 Create announcements for students.
+            </p>
+
+           </div>    
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Timetable')">
+
+                <div class="card-icon">📅</div>
+
+                <h3>Manage Timetable</h3>
+
+                <p>
+                    Create and update class schedules.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Events')">
+
+                <div class="card-icon">🎉</div>
+
+                <h3>Manage Events</h3>
+
+                <p>
+                    Add and manage college events.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Departments')">
+
+                <div class="card-icon">🏫</div>
+
+                <h3>Departments</h3>
+
+                <p>
+                    Manage college departments.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Reports')">
+
+                <div class="card-icon">📊</div>
+
+                <h3>Reports</h3>
+
+                <p>
+                    View campus reports and analytics.
+                </p>
+
+            </div>
+
+            <div class="dashboard-card fee-card"
+                 onclick="window.location.href='fees.html?lookup=admin'">
+                <div class="card-icon">💰</div>
+                <h3>Fees Lookup</h3>
+                <p>Find a student's fee account using their register number.</p>
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Complaints')">
+
+                <div class="card-icon">⚠️</div>
+
+                <h3>Complaints</h3>
+
+                <p>
+                    Manage student complaints and grievances.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <p id="dashboard-message"></p>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            © 2026 Smart Campus
+        </p>
+
+    </footer>
+
+
+    <script>
+
+        function showMessage(feature) {
+
+            document.getElementById(
+                "dashboard-message"
+            ).textContent =
+                feature +
+                " module will be available soon.";
+
+        }
+
+
+        function logout() {
+
+            window.location.href =
+                "../index.html";
+
+        }
+
+    </script>
+
+</body>
+
+</html>

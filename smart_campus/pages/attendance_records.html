@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendance Records</title>
+
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+
+<body>
+
+<header class="dashboard-header">
+
+<h1>🎓 Smart Campus</h1>
+
+<button onclick="window.history.back()">
+Back
+</button>
+
+</header>
+
+<main class="attendance-container">
+
+<h2>Attendance Records</h2>
+
+<div class="filter-box">
+
+<input
+type="text"
+id="searchStudent"
+placeholder="Search Student ID"
+onkeyup="filterAttendance()">
+
+<select
+id="filterSubject"
+onchange="filterAttendance()">
+
+<option value="">All Subjects</option>
+
+<option>Python</option>
+
+<option>DBMS</option>
+
+<option>Web Technology</option>
+
+<option>Artificial Intelligence</option>
+
+</select>
+
+<button onclick="clearAttendance()">
+
+Clear Records
+
+</button>
+
+</div>
+
+<table border="1" width="100%" id="attendanceTable">
+
+<thead>
+
+<tr>
+
+<th>Student ID</th>
+
+<th>Subject</th>
+
+<th>Date</th>
+
+<th>Time</th>
+
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="attendanceBody">
+
+</tbody>
+
+</table>
+
+</main>
+
+<script>
+
+let attendance =
+JSON.parse(localStorage.getItem("attendance")) || [];
+
+function loadAttendance(){
+
+const body =
+document.getElementById("attendanceBody");
+
+body.innerHTML="";
+
+attendance.forEach(record=>{
+
+body.innerHTML += `
+
+<tr>
+
+<td>${record.studentID}</td>
+
+<td>${record.subject}</td>
+
+<td>${record.date}</td>
+
+<td>${record.time}</td>
+
+<td>${record.status}</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+loadAttendance();
+function filterAttendance(){
+
+const student =
+document.getElementById("searchStudent")
+.value.toLowerCase();
+
+const subject =
+document.getElementById("filterSubject")
+.value;
+
+const body =
+document.getElementById("attendanceBody");
+
+body.innerHTML="";
+
+attendance
+.filter(record=>{
+
+const studentMatch =
+record.studentID.toLowerCase().includes(student);
+
+const subjectMatch =
+subject=="" || record.subject===subject;
+
+return studentMatch && subjectMatch;
+
+})
+.forEach(record=>{
+
+body.innerHTML += `
+
+<tr>
+
+<td>${record.studentID}</td>
+
+<td>${record.subject}</td>
+
+<td>${record.date}</td>
+
+<td>${record.time}</td>
+
+<td>${record.status}</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+
+// Clear Attendance
+
+function clearAttendance(){
+
+if(confirm("Are you sure you want to delete all attendance records?")){
+
+localStorage.removeItem("attendance");
+
+attendance=[];
+
+loadAttendance();
+
+alert("Attendance records cleared successfully.");
+
+}
+
+}
+
+
+// Download Attendance CSV
+
+function downloadCSV(){
+
+let csv =
+"Student ID,Subject,Date,Time,Status\n";
+
+attendance.forEach(record=>{
+
+csv +=
+`${record.studentID},
+${record.subject},
+${record.date},
+${record.time},
+${record.status}\n`;
+
+});
+
+const blob =
+new Blob([csv],{type:"text/csv"});
+
+const url =
+window.URL.createObjectURL(blob);
+
+const a =
+document.createElement("a");
+
+a.href=url;
+
+a.download="attendance_records.csv";
+
+a.click();
+
+window.URL.revokeObjectURL(url);
+
+}
+
+</script>
+
+<div style="text-align:center;margin:20px;">
+
+<button onclick="downloadCSV()">
+
+📥 Download Attendance CSV
+
+</button>
+
+</div>
+
+</body>
+
+</html>

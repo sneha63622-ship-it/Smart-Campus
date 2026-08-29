@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fees &amp; Payments - Smart Campus</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .fees-page { max-width: 1100px; margin: 0 auto; padding: 35px 20px; }
+        .fees-summary, .fee-panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin: 20px 0; box-shadow: 0 4px 14px rgba(15, 23, 42, .08); }
+        .fee-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .fee-stat { padding: 18px; background: #f0fdfa; border-radius: 8px; }
+        .fee-stat strong { display: block; font-size: 24px; color: #0f766e; margin-top: 8px; }
+        .fee-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .fee-table { width: 100%; border-collapse: collapse; }
+        .fee-table th, .fee-table td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        .pay-form input, .pay-form select { width: 100%; padding: 11px; margin: 7px 0 14px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; }
+        .pay-form button, .receipt-btn { background: #0f766e; color: white; border: 0; border-radius: 6px; padding: 11px 16px; cursor: pointer; }
+        .payment-row { display: flex; justify-content: space-between; gap: 10px; padding: 13px 0; border-bottom: 1px solid #e5e7eb; }
+        .academic-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 25px; background: #f8fafc; padding: 18px; border-radius: 8px; }
+        .payment-table { width: 100%; border-collapse: collapse; }
+        .payment-table th, .payment-table td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+        .payment-table button { margin: 2px; }
+        .status-success { color: #15803d; } .status-failed { color: #b91c1c; } .status-refund_requested { color: #b45309; }
+        .notice { padding: 12px; border-radius: 6px; margin: 12px 0; background: #ecfeff; color: #155e75; }
+        @media (max-width: 700px) { .fee-summary-grid, .fee-layout, .academic-details { grid-template-columns: 1fr; } .payment-table { font-size: 12px; } .payment-table th, .payment-table td { padding: 8px 4px; } }
+        @media print { .dashboard-header button, .pay-form, .receipt-btn { display: none; } .fees-page { max-width: none; } }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header"><h1>🎓 Smart Campus</h1><button onclick="history.back()">← Back</button></header>
+    <main class="fees-page">
+        <h2>Fees &amp; Payments</h2>
+        <p id="student-name">Loading fee account...</p>
+        <section class="fee-panel academic-details">
+            <div><strong>University:</strong> <span id="university">-</span></div>
+            <div><strong>College:</strong> <span id="college">-</span></div>
+            <div><strong>Course:</strong> <span id="course">-</span></div>
+            <div><strong>Academic Year:</strong> <span id="academic-year">-</span></div>
+            <div><strong>Register Number:</strong> <span id="register-number-display">-</span></div>
+            <div><strong>Semester:</strong> <span id="semester">-</span></div>
+        </section>
+        <div id="notice"></div>
+        <section class="fee-panel" id="lookup-panel">
+            <h3>Register number lookup</h3>
+            <form id="lookup-form"><label for="register-number">Student register number</label><input id="register-number" required placeholder="Example: SC2026001"><button class="receipt-btn" type="submit">Find fee account</button></form>
+        </section>
+        <section class="fees-summary"><div class="fee-summary-grid">
+            <div class="fee-stat">Total fee<strong id="total-fee">-</strong></div>
+            <div class="fee-stat">Paid amount<strong id="paid-amount">-</strong></div>
+            <div class="fee-stat">Remaining balance<strong id="balance">-</strong></div>
+        </div><p>Due date: <strong id="due-date">-</strong> · Status: <strong id="payment-status">-</strong></p></section>
+        <div class="fee-layout">
+            <section class="fee-panel"><h3>College fee details</h3><table class="fee-table"><tbody id="fee-details"></tbody></table></section>
+            <section class="fee-panel" id="payment-panel"><h3>Online fee payment</h3><form class="pay-form" id="payment-form"><label for="amount">Amount</label><input id="amount" type="number" min="1" step="0.01" required><label for="method">Payment method</label><select id="method"><option value="upi">UPI</option><option value="card">Card</option><option value="netbanking">Net banking</option></select><button type="submit">Pay now</button></form></section>
+        </div>
+        <section class="fee-panel"><h3>Payment History</h3><div id="history">Loading history...</div></section>
+    </main>
+    <script>
+        const API = "http://127.0.0.1:5000";
+        const user = JSON.parse(localStorage.getItem("smartCampusUser") || "null");
+        const adminLookup = new URLSearchParams(window.location.search).get("lookup") === "admin";
+        let accountStudentId = user && user.role === "student" ? user.id : null;
+        if (user && user.register_number) document.getElementById("register-number").value = user.register_number;
+        const money = value => "₹" + Number(value).toLocaleString("en-IN", {minimumFractionDigits: 2});
+        function renderFees(fees, allowPayment) {
+            document.getElementById("student-name").textContent = `Fee account for ${fees.student_name}`;
+            document.getElementById("university").textContent = fees.university;
+            document.getElementById("college").textContent = fees.college;
+            document.getElementById("course").textContent = fees.course;
+            document.getElementById("academic-year").textContent = fees.academic_year.replace("-", "–");
+            document.getElementById("register-number-display").textContent = fees.register_number || "Not assigned";
+            document.getElementById("semester").textContent = fees.semester;
+            document.getElementById("total-fee").textContent = money(fees.total_fee); document.getElementById("paid-amount").textContent = money(fees.paid_amount); document.getElementById("balance").textContent = money(fees.remaining_balance); document.getElementById("due-date").textContent = fees.due_date; document.getElementById("payment-status").textContent = fees.payment_status;
+            document.getElementById("payment-panel").hidden = !allowPayment;
+            document.getElementById("amount").max = fees.remaining_balance; document.getElementById("amount").value = fees.remaining_balance > 0 && allowPayment ? fees.remaining_balance : "";
+            document.getElementById("fee-details").innerHTML = Object.entries(fees.details).map(([name, amount]) => `<tr><td>${name}</td><td>${money(amount)}</td></tr>`).join("");
+            document.getElementById("history").innerHTML = fees.payments.length ? `<table class="payment-table"><thead><tr><th>Date</th><th>Receipt Number</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Refund Status</th><th>Receipt</th></tr></thead><tbody>${fees.payments.map(payment => `<tr><td>${payment.paid_at}</td><td>${payment.receipt_number}</td><td>${money(payment.amount)}</td><td>${payment.payment_method}</td><td class="status-${payment.status}">${payment.status.replace("_", " ")}${payment.failure_reason ? `<br><small>${payment.failure_reason}</small>` : ""}</td><td class="status-${payment.refund_status}">${payment.refund_status.replace("_", " ")}</td><td><button class="receipt-btn" onclick='printReceipt(${JSON.stringify(payment)})'>Receipt</button>${allowPayment && payment.status === "success" ? `<button class="receipt-btn" onclick="requestRefund(${payment.id})">Refund</button>` : ""}</td></tr>`).join("")}</tbody></table>` : "No payments recorded yet.";
+        }
+        function showNotice(text, error) { const notice = document.getElementById("notice"); notice.className = "notice"; notice.style.background = error ? "#fee2e2" : "#ecfeff"; notice.style.color = error ? "#991b1b" : "#155e75"; notice.textContent = text; }
+        async function loadFees() {
+            if (adminLookup) { document.getElementById("payment-panel").hidden = true; return; }
+            if (!accountStudentId) { showNotice("Please log in as a student to view fees.", true); return; }
+            try { const response = await fetch(`${API}/api/students/${accountStudentId}/fees`); const data = await response.json(); if (!response.ok) throw new Error(data.message); const fees = data.fees;
+                renderFees(fees, true);
+            } catch (error) { showNotice(error.message || "Unable to load fee details.", true); }
+        }
+        document.getElementById("payment-form").addEventListener("submit", async event => { event.preventDefault(); if (!accountStudentId) { showNotice("Only a student account can make a payment.", true); return; } const button = event.target.querySelector("button"); button.disabled = true; try { const response = await fetch(`${API}/api/students/${accountStudentId}/payments`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({amount: document.getElementById("amount").value, payment_method: document.getElementById("method").value})}); const data = await response.json(); showNotice(data.message, !response.ok); if (response.ok) loadFees(); } catch (error) { showNotice("Cannot connect to payment service.", true); } finally { button.disabled = false; } });
+        document.getElementById("lookup-form").addEventListener("submit", async event => { event.preventDefault(); const registerNumber = document.getElementById("register-number").value.trim(); if (!registerNumber) return; try { const response = await fetch(`${API}/api/fees/register/${encodeURIComponent(registerNumber)}`); const data = await response.json(); if (!response.ok) throw new Error(data.message); accountStudentId = data.fees.student_id; const isOwnAccount = user && user.role === "student" && Number(user.id) === Number(accountStudentId); renderFees(data.fees, isOwnAccount); showNotice("Fee account found.", false); } catch (error) { showNotice(error.message || "Register-number lookup failed.", true); } });
+        async function requestRefund(id) { const response = await fetch(`${API}/api/payments/${id}/refund`, {method: "POST"}); const data = await response.json(); showNotice(data.message, !response.ok); if (response.ok) loadFees(); }
+        function printReceipt(payment) { const receipt = window.open("", "_blank"); receipt.document.write(`<h1>Smart Campus Payment Receipt</h1><p>Receipt Number: ${payment.receipt_number}</p><p>Amount: ${money(payment.amount)}</p><p>Payment Method: ${payment.payment_method}</p><p>Status: ${payment.status}</p><p>Refund Status: ${payment.refund_status}</p><p>Date: ${payment.paid_at}</p>`); receipt.print(); }
+        loadFees();
+    </script>
+</body>
+</html>

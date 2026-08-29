@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Attendance - Smart Campus</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <h1>🎓 Smart Campus</h1>
+    <button onclick="goBack()">⬅ Back</button>
+</header>
+
+<main class="qr-container">
+
+    <h2>QR Attendance System</h2>
+
+    <div class="qr-card">
+
+        <h3>Faculty Panel</h3>
+
+        <label>Select Subject</label>
+
+        <select id="subject">
+            <option value="">Select Subject</option>
+            <option value="Python">Python</option>
+            <option value="DBMS">DBMS</option>
+            <option value="Web Technology">Web Technology</option>
+            <option value="Artificial Intelligence">Artificial Intelligence</option>
+        </select>
+
+        <button onclick="generateQR()">
+            Generate QR Code
+        </button>
+
+        <div id="qrcode" style="margin-top:20px;"></div>
+
+        <h3 id="timer" style="color:red;"></h3>
+
+        <p id="qr-message"></p>
+
+    </div>
+
+    <hr>
+
+    <div class="qr-card">
+
+        <h3>Student Attendance</h3>
+
+        <input
+            type="text"
+            id="student-id"
+            placeholder="Enter Student ID">
+
+        <button onclick="markAttendance()">
+            Mark Attendance
+        </button>
+
+        <p id="attendance-message"></p>
+
+    </div>
+
+    <hr>
+
+    <div class="attendance-status">
+
+        <h3>Attendance Status</h3>
+
+        <p id="attendance-status-text">
+            No attendance recorded yet.
+        </p>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>© 2026 Smart Campus</p>
+</footer>
+
+<script>
+
+let qrActive = false;
+let expiryTime = 0;
+let timerInterval = null;
+
+function generateQR(){
+
+const subject=document.getElementById("subject").value;
+
+const qr=document.getElementById("qrcode");
+
+const message=document.getElementById("qr-message");
+
+const timer=document.getElementById("timer");
+
+if(subject==""){
+message.style.color="red";
+message.innerHTML="Please select subject";
+return;
+}
+
+qr.innerHTML="";
+
+const qrData=JSON.stringify({
+
+subject:subject,
+
+time:new Date().toISOString(),
+
+expiry:Date.now()+30000
+
+});
+
+new QRCode(qr,{
+text:qrData,
+width:220,
+height:220
+});
+
+localStorage.setItem("currentQR",qrData);
+
+qrActive=true;
+
+expiryTime=Date.now()+30000;
+
+message.style.color="green";
+
+message.innerHTML="QR Generated Successfully";
+
+clearInterval(timerInterval);
+
+timerInterval=setInterval(function(){
+
+let remaining=Math.ceil((expiryTime-Date.now())/1000);
+
+timer.innerHTML="QR Expires In : "+remaining+" sec";
+
+if(remaining<=0){
+
+clearInterval(timerInterval);
+
+qr.innerHTML="";
+
+timer.innerHTML="";
+
+message.style.color="red";
+
+message.innerHTML="QR Code Expired";
+
+qrActive=false;
+
+localStorage.removeItem("currentQR");
+
+}
+
+},1000);
+
+}
+function markAttendance(){
+
+const studentID=document.getElementById("student-id").value;
+
+const message=document.getElementById("attendance-message");
+
+const status=document.getElementById("attendance-status-text");
+
+if(studentID==""){
+
+message.style.color="red";
+
+message.innerHTML="Please enter Student ID";
+
+return;
+
+}
+
+if(!qrActive){
+
+message.style.color="red";
+
+message.innerHTML="QR Code is expired. Ask faculty to generate a new QR.";
+
+return;
+
+}
+
+const qrData=JSON.parse(localStorage.getItem("currentQR"));
+
+if(Date.now()>qrData.expiry){
+
+message.style.color="red";
+
+message.innerHTML="QR Code Expired";
+
+return;
+
+}
+
+let attendance=JSON.parse(localStorage.getItem("attendance"))||[];
+
+let alreadyMarked=attendance.find(record=>
+
+record.studentID===studentID &&
+
+record.subject===qrData.subject &&
+
+record.date===new Date().toDateString()
+
+);
+
+if(alreadyMarked){
+
+message.style.color="orange";
+
+message.innerHTML="Attendance already marked";
+
+return;
+
+}
+
+attendance.push({
+
+studentID:studentID,
+
+subject:qrData.subject,
+
+date:new Date().toDateString(),
+
+time:new Date().toLocaleTimeString(),
+
+status:"Present"
+
+});
+
+localStorage.setItem("attendance",JSON.stringify(attendance));
+
+message.style.color="green";
+
+message.innerHTML="Attendance Marked Successfully";
+
+status.innerHTML="Student : "+studentID+
+"<br>Subject : "+qrData.subject+
+"<br>Status : Present";
+
+}
+
+function goBack(){
+
+window.history.back();
+
+}
+
+</script>
+
+</body>
+
+</html>

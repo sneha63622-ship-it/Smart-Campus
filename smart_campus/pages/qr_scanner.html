@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Scanner - Smart Campus</title>
+
+<link rel="stylesheet" href="../css/style.css">
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+</head>
+
+<body>
+
+<header class="dashboard-header">
+
+<h1>🎓 Smart Campus</h1>
+
+<button onclick="window.history.back()">
+Back
+</button>
+
+</header>
+
+<main class="qr-container">
+
+<h2>Student QR Scanner</h2>
+
+<div class="qr-card">
+
+<div id="reader" style="width:300px;margin:auto;"></div>
+
+<p id="scan-message"></p>
+
+</div>
+
+</main>
+
+<script>
+
+let scanner=new Html5Qrcode("reader");
+
+function startScanner(){
+
+Html5Qrcode.getCameras().then(cameras=>{
+
+if(cameras.length){
+
+scanner.start(
+
+cameras[0].id,
+
+{
+fps:10,
+qrbox:250
+},
+
+onScanSuccess,
+
+onScanFailure
+
+);
+
+}
+
+});
+
+}
+
+function onScanFailure(error){
+
+// Ignore scan failures
+
+}
+function onScanSuccess(decodedText){
+
+scanner.stop();
+
+let message=document.getElementById("scan-message");
+
+try{
+
+let qrData=JSON.parse(decodedText);
+
+if(Date.now()>qrData.expiry){
+
+message.style.color="red";
+
+message.innerHTML="❌ QR Code Expired";
+
+return;
+
+}
+
+let studentID=prompt("Enter Student ID");
+
+if(studentID==null || studentID==""){
+
+message.style.color="red";
+
+message.innerHTML="Student ID is required";
+
+return;
+
+}
+
+let attendance=JSON.parse(localStorage.getItem("attendance")) || [];
+
+let alreadyMarked=attendance.find(record=>
+
+record.studentID===studentID &&
+
+record.subject===qrData.subject &&
+
+record.date===new Date().toDateString()
+
+);
+
+if(alreadyMarked){
+
+message.style.color="orange";
+
+message.innerHTML="⚠ Attendance already marked";
+
+return;
+
+}
+
+attendance.push({
+
+studentID:studentID,
+
+subject:qrData.subject,
+
+date:new Date().toDateString(),
+
+time:new Date().toLocaleTimeString(),
+
+status:"Present"
+
+});
+
+localStorage.setItem("attendance",JSON.stringify(attendance));
+
+message.style.color="green";
+
+message.innerHTML="✅ Attendance Marked Successfully";
+
+}
+catch(e){
+
+message.style.color="red";
+
+message.innerHTML="❌ Invalid QR Code";
+
+}
+
+}
+
+startScanner();
+
+</script>
+
+</body>
+
+</html>

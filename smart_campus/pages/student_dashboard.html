@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard - Smart Campus</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css">
+
+</head>
+
+
+<body>
+
+    <!-- Header -->
+
+    <header class="dashboard-header">
+
+        <h1>🎓 Smart Campus</h1>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </header>
+
+
+    <!-- Main -->
+
+    <main class="dashboard-container">
+
+        <h2>Welcome, Student 👨‍🎓</h2>
+
+        <p>
+            Manage your academic activities from one place.
+        </p>
+
+
+        <!-- Dashboard Cards -->
+
+        <div class="dashboard-grid">
+
+
+            <div class="dashboard-card"
+                onclick="window.location.href='announcements.html'">
+
+                <div class="card-icon">📢</div>
+
+                <h3>Announcements</h3>
+
+                <p>
+                    View important college announcements.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Timetable')">
+
+                <div class="card-icon">📅</div>
+
+                <h3>Timetable</h3>
+
+                <p>
+                    View your daily and weekly timetable.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Attendance')">
+
+                <div class="card-icon">✅</div>
+
+                <h3>Attendance</h3>
+
+                <p>
+                    Check your attendance percentage.
+                </p>
+
+            </div>
+            <!-- QR Attendance Scanner -->
+
+            <div class="dashboard-card"
+                onclick="openQRScanner()">
+
+                <div class="card-icon">📷</div>
+
+                <h3>Scan QR Attendance</h3>
+
+                <p>
+                   Scan the faculty QR code to mark your attendance.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Assignments')">
+
+                <div class="card-icon">📝</div>
+
+                <h3>Assignments</h3>
+
+                <p>
+                    View and submit your assignments.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Study Materials')">
+
+                <div class="card-icon">📚</div>
+
+                <h3>Study Materials</h3>
+
+                <p>
+                    Access notes and learning materials.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Results')">
+
+                <div class="card-icon">📊</div>
+
+                <h3>Exam Results</h3>
+
+                <p>
+                    View your exam marks and results.
+                </p>
+
+            </div>
+
+            <div class="dashboard-card fee-card"
+                 onclick="window.location.href='fees.html'">
+                <div class="card-icon">💰</div>
+                <h3>Fees &amp; Payments</h3>
+                <p>View your balance, pay fees, and download receipts.</p>
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Events')">
+
+                <div class="card-icon">🎉</div>
+
+                <h3>Events</h3>
+
+                <p>
+                    View upcoming college events.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Leave Request')">
+
+                <div class="card-icon">📝</div>
+
+                <h3>Leave Request</h3>
+
+                <p>
+                    Apply for leave online.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <p id="dashboard-message"></p>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            © 2026 Smart Campus
+        </p>
+
+    </footer>
+
+
+    <script>
+
+        function showMessage(feature) {
+
+            document.getElementById(
+                "dashboard-message"
+            ).textContent =
+                feature +
+                " module will be available soon.";
+
+        }
+
+
+        function logout() {
+
+            window.location.href =
+                "../index.html";
+
+        }
+        function openQRScanner() {
+            window.location.href = "qr_scanner.html";
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Announcements - Smart Campus</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css">
+
+    <style>
+
+        .announcement-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .announcement-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        /* Each announcement gets its own box */
+
+        .announcement-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            border-left: 5px solid #2563eb;
+        }
+
+        .announcement-card h3 {
+            margin: 0 0 12px;
+            font-size: 20px;
+        }
+
+        .announcement-message {
+            color: #444;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+
+        .announcement-info {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .no-announcements {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            color: #777;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .loading-message {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            color: #777;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- Header -->
+
+    <header class="dashboard-header">
+
+        <h1>🎓 Smart Campus</h1>
+
+        <button onclick="goBack()">
+            ⬅ Back
+        </button>
+
+    </header>
+
+
+    <!-- Main Content -->
+
+    <main class="announcement-container">
+
+        <h2>📢 Announcements</h2>
+
+        <p>
+            Latest college announcements and updates.
+        </p>
+
+
+        <!-- Announcement List -->
+
+        <div
+            id="announcementList"
+            class="announcement-list"
+        >
+
+            <div class="loading-message">
+                Loading announcements...
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>
+            © 2026 Smart Campus
+        </p>
+
+    </footer>
+
+
+    <script>
+
+        // =========================
+        // FLASK BACKEND
+        // =========================
+
+        const API_URL =
+            "http://127.0.0.1:5000";
+
+
+        // =========================
+        // LOAD ANNOUNCEMENTS
+        // =========================
+
+        async function loadAnnouncements() {
+
+            const list =
+                document.getElementById(
+                    "announcementList"
+                );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        API_URL +
+                        "/api/announcements"
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                console.log(
+                    "Announcements:",
+                    data
+                );
+
+
+                // =========================
+                // BACKEND ERROR
+                // =========================
+
+                if (
+                    !response.ok ||
+                    data.status !== "success"
+                ) {
+
+                    list.innerHTML = `
+
+                        <div class="error-message">
+
+                            ❌ Unable to load announcements.
+
+                            <br><br>
+
+                            ${
+                                data.message ||
+                                "Server error"
+                            }
+
+                        </div>
+
+                    `;
+
+                    return;
+                }
+
+
+                // Clear loading message
+
+                list.innerHTML = "";
+
+
+                // =========================
+                // NO ANNOUNCEMENTS
+                // =========================
+
+                if (
+                    !data.announcements ||
+                    data.announcements.length === 0
+                ) {
+
+                    list.innerHTML = `
+
+                        <div class="no-announcements">
+
+                            📢 No announcements available.
+
+                        </div>
+
+                    `;
+
+                    return;
+                }
+
+
+                // =========================
+                // CREATE EACH ANNOUNCEMENT BOX
+                // =========================
+
+                data.announcements.forEach(
+                    announcement => {
+
+                        let dateText = "";
+                        let timeText = "";
+
+
+                        // =========================
+                        // DATE AND TIME
+                        // =========================
+
+                        if (
+                            announcement.created_at
+                        ) {
+
+                            const parts =
+                                announcement
+                                .created_at
+                                .split(" ");
+
+
+                            dateText =
+                                parts[0] || "";
+
+
+                            timeText =
+                                parts[1] || "";
+
+                        }
+
+
+                        // =========================
+                        // TARGET
+                        // =========================
+
+                        let targetText =
+                            announcement.target_role ||
+                            "all";
+
+
+                        if (
+                            targetText.toLowerCase()
+                            === "all"
+                        ) {
+
+                            targetText = "All";
+
+                        }
+
+                        else if (
+                            targetText.toLowerCase()
+                            === "student"
+                        ) {
+
+                            targetText = "Students";
+
+                        }
+
+                        else if (
+                            targetText.toLowerCase()
+                            === "faculty"
+                        ) {
+
+                            targetText = "Faculty";
+
+                        }
+
+
+                        // =========================
+                        // CREATE CARD
+                        // =========================
+
+                        const card =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        card.className =
+                            "announcement-card";
+
+
+                        card.innerHTML = `
+
+                            <h3>
+                                📢
+                                ${escapeHTML(
+                                    announcement.title
+                                )}
+                            </h3>
+
+
+                            <div class="announcement-message">
+
+                                ${escapeHTML(
+                                    announcement.message
+                                )}
+
+                            </div>
+
+
+                            <div class="announcement-info">
+
+                                👤 Posted by:
+                                <strong>
+                                    ${escapeHTML(
+                                        announcement
+                                        .posted_by_name ||
+                                        "Unknown"
+                                    )}
+                                </strong>
+
+                                <br>
+
+                                📅 ${dateText}
+
+                                &nbsp;&nbsp;
+
+                                🕒 ${timeText}
+
+                                <br>
+
+                                👥 Target:
+                                <strong>
+                                    ${targetText}
+                                </strong>
+
+                            </div>
+
+                        `;
+
+
+                        list.appendChild(card);
+
+                    }
+                );
+
+            }
+
+
+            catch (error) {
+
+                console.error(
+                    "Announcement loading error:",
+                    error
+                );
+
+
+                list.innerHTML = `
+
+                    <div class="error-message">
+
+                        ❌ Cannot connect to Smart Campus server.
+
+                        <br><br>
+
+                        Please make sure Flask is running on:
+
+                        <br>
+
+                        <strong>
+                            http://127.0.0.1:5000
+                        </strong>
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+
+        // =========================
+        // ESCAPE HTML
+        // =========================
+
+        function escapeHTML(value) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
+                return "";
+
+            }
+
+
+            return String(value)
+
+                .replace(
+                    /&/g,
+                    "&amp;"
+                )
+
+                .replace(
+                    /</g,
+                    "&lt;"
+                )
+
+                .replace(
+                    />/g,
+                    "&gt;"
+                )
+
+                .replace(
+                    /"/g,
+                    "&quot;"
+                )
+
+                .replace(
+                    /'/g,
+                    "&#039;"
+                );
+
+        }
+
+
+        // =========================
+        // BACK BUTTON
+        // =========================
+
+        function goBack() {
+
+            window.history.back();
+
+        }
+
+
+        // =========================
+        // LOAD WHEN PAGE OPENS
+        // =========================
+
+        loadAnnouncements();
+
+    </script>
+
+</body>
+
+</html>

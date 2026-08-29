@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Faculty Dashboard - Smart Campus</title>
+    <link rel="stylesheet"
+          href="../css/style.css">
+
+</head>
+
+
+<body>
+
+    <header class="dashboard-header">
+
+        <h1>🎓 Smart Campus</h1>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </header>
+
+
+    <main class="dashboard-container">
+
+        <h2>Welcome, Faculty 👩‍🏫</h2>
+
+        <p>
+            Manage your classes and student activities.
+        </p>
+
+
+        <div class="dashboard-grid">
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Mark Attendance')">
+
+                <div class="card-icon">✅</div>
+
+                <h3>Mark Attendance</h3>
+
+                <p>
+                    Mark and manage student attendance.
+                </p>
+
+            </div>
+
+            <div class="dashboard-card"
+                onclick="window.location.href='qr_attendance.html'">
+
+                <div class="card-icon">📷</div>
+
+                <h3>QR Attendance</h3>
+
+                <p>
+                    Generate QR code and manage attendance.
+                </p>
+
+           </div>
+           <div class="dashboard-card"
+                onclick="openAttendanceRecords()">
+
+                <div class="card-icon">📊</div>
+
+                <h3>Attendance Records</h3>
+
+                <p>
+                    View and manage student attendance records.
+                </p>
+
+            </div>
+            <div class="dashboard-card"
+                onclick="window.location.href='announcements.html'">
+
+                <div class="card-icon">📢</div>
+
+                <h3>Announcements</h3>
+
+                <p>
+                    View important college announcements.
+                </p>
+
+            </div>
+            
+            <div class="dashboard-card"
+             onclick="window.location.href='add_announcement.html'">
+
+            <div class="card-icon">📢</div>
+
+            <h3>Add Announcement</h3>
+
+            <p>
+                 Create announcements for students.
+            </p>
+
+           </div>
+
+           
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Assignments')">
+
+                <div class="card-icon">📝</div>
+
+                <h3>Assignments</h3>
+
+                <p>
+                    Create and manage assignments.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Study Materials')">
+
+                <div class="card-icon">📚</div>
+
+                <h3>Study Materials</h3>
+
+                <p>
+                    Upload notes and learning materials.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Student Submissions')">
+
+                <div class="card-icon">📂</div>
+
+                <h3>Student Submissions</h3>
+
+                <p>
+                    Check submitted assignments.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Enter Marks')">
+
+                <div class="card-icon">📊</div>
+
+                <h3>Enter Marks</h3>
+
+                <p>
+                    Add student exam marks.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Timetable')">
+
+                <div class="card-icon">📅</div>
+
+                <h3>My Timetable</h3>
+
+                <p>
+                    View your teaching schedule.
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-card"
+                 onclick="showMessage('Student Performance')">
+
+                <div class="card-icon">📈</div>
+
+                <h3>Student Performance</h3>
+
+                <p>
+                    View student academic performance.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <p id="dashboard-message"></p>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            © 2026 Smart Campus
+        </p>
+
+    </footer>
+
+
+    <script>
+
+        function showMessage(feature) {
+
+            document.getElementById(
+                "dashboard-message"
+            ).textContent =
+                feature +
+                " module will be available soon.";
+
+        }
+
+
+        function logout() {
+
+            window.location.href =
+                "../index.html";
+
+        }
+        function openQRAttendance() {
+            window.location.href = "qr_attendance.html";
+        }
+        function openAttendanceRecords() {
+            window.location.href = "attendance_records.html";
+        }
+
+    </script>
+
+</body>
+
+</html>

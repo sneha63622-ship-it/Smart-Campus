@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+```
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Campus</title>
+
+<!-- Connect CSS -->
+<link rel="stylesheet" href="css/style.css">
+```
+
+</head>
+
+<body>
+
+```
+<!-- Header -->
+<header class="header">
+    <div class="logo">
+        🎓 Smart Campus
+    </div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+
+<!-- Main Section -->
+<main>
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <h1>Welcome to Smart Campus</h1>
+
+            <p>
+                A digital platform that connects students,
+                faculty, and administrators in one place.
+            </p>
+
+            <!-- Login Card -->
+            <div class="login-card">
+
+                <h2>Login</h2>
+
+                <p class="login-text">
+                    Select your role to continue
+                </p>
+
+                <!-- Role Selection -->
+                <div class="role-buttons">
+
+                    <button
+                        class="role-btn"
+                        onclick="selectRole('Student', this)">
+                        👨‍🎓 Student
+                    </button>
+
+                    <button
+                        class="role-btn"
+                        onclick="selectRole('Faculty', this)">
+                        👩‍🏫 Faculty
+                    </button>
+
+                    <button
+                        class="role-btn"
+                        onclick="selectRole('Admin', this)">
+                        👨‍💼 Admin
+                    </button>
+
+                </div>
+
+
+                <!-- Selected Role -->
+                <p id="selected-role">
+                    Please select your role
+                </p>
+
+
+                <!-- Login Form -->
+                <form id="login-form">
+
+                    <input
+                        type="text"
+                        id="identifier"
+                        placeholder="Enter email or register number"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        class="login-btn">
+                        Login
+                    </button>
+
+                </form>
+
+                <p id="message"></p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- About Section -->
+    <section class="about" id="about">
+
+        <h2>About Smart Campus</h2>
+
+        <p>
+            Smart Campus is a digital campus management system
+            designed to make college activities easier and more
+            efficient.
+        </p>
+
+        <div class="features">
+
+            <div class="feature-card">
+                <h3>📢 Announcements</h3>
+                <p>
+                    Get important college announcements
+                    and notifications.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>✅ Attendance</h3>
+                <p>
+                    Students can check their attendance
+                    and faculty can manage attendance.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📚 Study Materials</h3>
+                <p>
+                    Access notes, assignments,
+                    and learning materials.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📅 Timetable</h3>
+                <p>
+                    View your daily and weekly
+                    class timetable.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+<footer id="contact">
+
+    <p>
+        © 2026 Smart Campus | All Rights Reserved
+    </p>
+
+</footer>
+
+
+<!-- Connect JavaScript -->
+<script src="js/script.js"></script>
+```
+
+</body>
+</html>
